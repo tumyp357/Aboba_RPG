@@ -31,7 +31,15 @@ jobs:
         run: pip install --upgrade buildozer cython virtualenv setuptools
 
       - name: Build debug APK
-        run: yes | buildozer -v android debug
+        run: |
+          buildozer -v android debug || true
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          SM="$(find "$SDK" -name sdkmanager -type f | head -1)"
+          echo "sdkmanager: $SM"
+          ls -la "$SDK" || true
+          yes | "$SM" --sdk_root="$SDK" --licenses || true
+          "$SM" --sdk_root="$SDK" "platform-tools" "build-tools;34.0.0" "platforms;android-34"
+          buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
