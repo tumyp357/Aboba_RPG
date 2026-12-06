@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -39,10 +39,14 @@ jobs:
           ls -la "$SDK" || true
           yes | "$SM" --sdk_root="$SDK" --licenses || true
           "$SM" --sdk_root="$SDK" "platform-tools" "build-tools;34.0.0" "platforms;android-34"
-          buildozer -v android debug
+          buildozer -v android debug 2>&1 | tee build.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: abobarpg-apk
           path: bin/*.apk
+
+      - name: Show error summary
+        if: failure()
+        run: grep -v "^#     " build.log | tail -80 || true
