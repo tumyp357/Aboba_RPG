@@ -1,0 +1,271 @@
+{
+  "start": "tavern",
+  "player_base": {
+    "level": 1,
+    "xp": 0,
+    "items": ["зелье"],
+    "flags": [],
+    "skill_cd": 0
+  },
+  "classes": {
+    "warrior": {
+      "name": "Воин",
+      "desc": "Крепкий и сильный, много здоровья и броня. Умение: Мощный удар (двойной урон).",
+      "hp": 40, "attack": 6, "armor": 1,
+      "strength": 5, "agility": 2, "charisma": 1,
+      "gold": 10,
+      "skill": {"name": "Мощный удар", "mult": 2.0, "cd": 3, "stun": false}
+    },
+    "rogue": {
+      "name": "Плут",
+      "desc": "Ловкий и красноречивый, легко проходит проверки. Умение: Удар в спину (оглушает врага).",
+      "hp": 32, "attack": 5, "armor": 0,
+      "strength": 2, "agility": 5, "charisma": 4,
+      "gold": 15,
+      "skill": {"name": "Удар в спину", "mult": 1.5, "cd": 4, "stun": true}
+    },
+    "mage": {
+      "name": "Маг",
+      "desc": "Хрупкий, но разрушительный. Умение: Огненный шар (тройной урон).",
+      "hp": 26, "attack": 5, "armor": 0,
+      "strength": 1, "agility": 3, "charisma": 3,
+      "gold": 12,
+      "skill": {"name": "Огненный шар", "mult": 3.0, "cd": 3, "stun": false}
+    }
+  },
+  "enemies": {
+    "wolf": {"name": "Лесной волк", "hp": 16, "attack": 4, "xp": 10, "gold": 2},
+    "bandit_scout": {"name": "Разбойник-часовой", "hp": 20, "attack": 5, "xp": 15, "gold": 5},
+    "bandit_boss": {"name": "Вурм, главарь", "hp": 30, "attack": 6, "xp": 25, "gold": 15, "heavy_every": 4},
+    "cultist": {"name": "Культист", "hp": 26, "attack": 6, "xp": 25, "gold": 8},
+    "priest": {"name": "Тёмный жрец", "hp": 55, "attack": 9, "xp": 60, "gold": 0, "heavy_every": 3}
+  },
+  "scenes": {
+    "tavern": {
+      "text": "Таверна «Кривой Дуб» гудит от шёпота. Трактирщик вытирает кружку и поглядывает на дверь. В деревне Ольховка пропадают люди.",
+      "choices": [
+        {"text": "Поговорить с трактирщиком", "goto": "tavern_talk"},
+        {"text": "Переночевать и восстановить силы (3 золота)", "cost": 3, "heal": 999, "goto": "tavern"},
+        {"text": "Выйти в деревню", "goto": "village"}
+      ]
+    },
+    "tavern_talk": {
+      "image": "tavern.png",
+      "text": "«Люди пропадают у старой мельницы, — шепчет трактирщик. — А староста Гарольд ходит мрачнее тучи и стал слишком богат. Но вслух я этого не говорил».",
+      "reward": {"xp": 5, "once": true},
+      "choices": [
+        {"text": "Расспросить про старую часовню [Харизма 3]", "need": {"charisma": 3}, "goto": "tavern_chapel", "hide_if_flag": "knows_chapel"},
+        {"text": "Вернуться к стойке", "goto": "tavern"}
+      ]
+    },
+    "tavern_chapel": {
+      "image": "tavern.png",
+      "text": "Трактирщик наклоняется ближе: «За лесом стоит заброшенная часовня. Ночами там горит свет. Не ходи туда без нужды».",
+      "reward": {"flag": "knows_chapel", "once": true},
+      "choices": [
+        {"text": "Вернуться к стойке", "goto": "tavern"}
+      ]
+    },
+    "village": {
+      "text": "Ольховка встречает тишиной: закрытые ставни, пустые дворы. Староста Гарольд стоит у колодца, кузнец стучит молотом. За околицей начинается лесная дорога.",
+      "choices": [
+        {"text": "Поговорить со старостой", "goto": "elder_talk"},
+        {"text": "Зайти к кузнецу", "goto": "smith"},
+        {"text": "Вернуться в таверну", "goto": "tavern"},
+        {"text": "Отправиться по лесной дороге", "goto": "forest_road"}
+      ]
+    },
+    "elder_talk": {
+      "image": "village.png",
+      "text": "Староста Гарольд сжимает посох. «Разбойники из леса уносят моих людей. Найди их главаря и положи этому конец. Деревня в долгу не останется».",
+      "choices": [
+        {"text": "Спросить, почему он так нервничает [бросок Харизмы]", "roll": {"stat": "charisma", "dc": 6, "success": "elder_slip", "fail": "elder_angry"}, "set_flag": "asked_elder", "hide_if_flag": "asked_elder"},
+        {"text": "Кивнуть и отойти", "goto": "village"}
+      ]
+    },
+    "elder_slip": {
+      "image": "village.png",
+      "text": "Гарольд бледнеет и оговаривается: «Они же не должны были тронуть Мару...» Он тут же замолкает, но ты это запомнил.",
+      "reward": {"xp": 10, "flag": "elder_nervous", "once": true},
+      "choices": [
+        {"text": "Отойти", "goto": "village"}
+      ]
+    },
+    "elder_angry": {
+      "image": "village.png",
+      "text": "Староста багровеет: «Ты здесь, чтобы работать, а не допрашивать!» Больше ты от него ничего не добьёшься.",
+      "choices": [
+        {"text": "Отойти", "goto": "village"}
+      ]
+    },
+    "smith": {
+      "image": "smithy.png",
+      "text": "Кузнец Торвальд кивает на стойку с товаром и продолжает бить молотом по раскалённому железу.",
+      "choices": [
+        {"text": "Купить меч (10 золота): +3 к атаке", "cost": 10, "give": "меч", "bonus_attack": 3, "hide_if_has": "меч", "goto": "smith"},
+        {"text": "Купить щит (8 золота): +1 к броне", "cost": 8, "give": "щит", "bonus_armor": 1, "hide_if_has": "щит", "goto": "smith"},
+        {"text": "Купить зелье (5 золота)", "cost": 5, "give": "зелье", "goto": "smith"},
+        {"text": "Уйти", "goto": "village"}
+      ]
+    },
+    "forest_road": {
+      "image": "forest.png",
+      "text": "Лесная дорога заросла папоротником. Между стволов мелькает серая тень: волк идёт по твоим следам.",
+      "choices": [
+        {"text": "Принять бой", "goto": "forest_fight"},
+        {"text": "Незаметно проскользнуть [бросок Ловкости]", "roll": {"stat": "agility", "dc": 6, "success": "crossroad", "fail": "forest_fight"}},
+        {"text": "Вернуться в деревню", "goto": "village"}
+      ]
+    },
+    "forest_fight": {
+      "image": "forest.png",
+      "text": "Волк прыгает из кустов!",
+      "fight": "wolf",
+      "win": "crossroad",
+      "lose": "gameover",
+      "flee": "crossroad"
+    },
+    "crossroad": {
+      "text": "Развилка. Налево следы ведут к заброшенной мельнице, направо тянется дымок лагеря, а на север уходит тропка к хижине. Вдали за деревьями чернеет шпиль часовни.",
+      "choices": [
+        {"text": "К мельнице", "goto": "mill", "hide_if_flag": "rescued_villagers"},
+        {"text": "К лагерю", "goto": "camp", "hide_if_flag": "camp_cleared"},
+        {"text": "По тропке к хижине", "goto": "hermit"},
+        {"text": "К старой часовне", "goto": "chapel", "show_if_flag": "knows_chapel"},
+        {"text": "Вернуться в деревню", "goto": "village"}
+      ]
+    },
+    "hermit": {
+      "text": "Старик-отшельник чинит сеть у костра. «Путники редко заходят... Я видел, как в часовню по ночам носят людей».",
+      "reward": {"flag": "knows_chapel", "once": true},
+      "choices": [
+        {"text": "Купить у него амулет (5 золота): +1 к броне", "cost": 5, "give": "амулет", "bonus_armor": 1, "hide_if_has": "амулет", "goto": "hermit"},
+        {"text": "Отдохнуть у костра (один раз бесплатно)", "heal": 15, "set_flag": "rested_hermit", "hide_if_flag": "rested_hermit", "goto": "hermit"},
+        {"text": "Вернуться на развилку", "goto": "crossroad"}
+      ]
+    },
+    "mill": {
+      "text": "У мельницы пахнет сыростью. Внутри слышны стоны: там связаны жители. Дверь подпёрта тяжёлым брусом, у входа дремлет часовой.",
+      "choices": [
+        {"text": "Сдвинуть брус [Сила 4]", "need": {"strength": 4}, "goto": "mill_rescue"},
+        {"text": "Подцепить засов ножом [бросок Ловкости]", "roll": {"stat": "agility", "dc": 6, "success": "mill_rescue", "fail": "mill_guard"}},
+        {"text": "Напасть на часового", "goto": "mill_guard"},
+        {"text": "Уйти", "goto": "crossroad"}
+      ]
+    },
+    "mill_guard": {
+      "image": "mill.png",
+      "text": "Часовой вскакивает с топором в руках!",
+      "fight": "bandit_scout",
+      "win": "mill_rescue",
+      "lose": "gameover"
+    },
+    "mill_rescue": {
+      "image": "rescued.png",
+      "text": "Дверь открыта. Жители плачут от радости: «Нас схватили разбойники, но приказ им дал староста! Они увозят людей к старой часовне!»",
+      "reward": {"xp": 20, "gold": 5, "flag": ["rescued_villagers", "knows_elder_guilty", "knows_chapel"], "once": true},
+      "choices": [
+        {"text": "Вернуться на развилку", "goto": "crossroad"}
+      ]
+    },
+    "camp": {
+      "text": "В лагере у костра сидит главарь разбойников Вурм. Он поднимает взгляд: «Ты не из наших. Либо пришёл за добычей, либо за смертью».",
+      "choices": [
+        {"text": "Напасть на главаря", "goto": "camp_fight"},
+        {"text": "Заговорить с ним [бросок Харизмы]", "roll": {"stat": "charisma", "dc": 7, "success": "camp_deal", "fail": "camp_fight"}, "set_flag": "talked_camp", "hide_if_flag": "talked_camp"},
+        {"text": "Отступить", "goto": "crossroad"}
+      ]
+    },
+    "camp_deal": {
+      "image": "camp.png",
+      "text": "Вурм ухмыляется, оценив твою наглость. «Ладно. Староста Гарольд платит нам за пропавших. Вот его письмо с печатью. Если нужны люди, ищи часовню». Он бросает тебе свёрток и уходит в лес.",
+      "reward": {"give": "письмо", "xp": 25, "flag": ["knows_elder_guilty", "knows_chapel", "camp_cleared"], "once": true},
+      "choices": [
+        {"text": "Вернуться на развилку", "goto": "crossroad"}
+      ]
+    },
+    "camp_fight": {
+      "image": "camp_fight.png",
+      "text": "Вурм выхватывает клинок: «Тогда сдохни!»",
+      "fight": "bandit_boss",
+      "win": "camp_loot",
+      "lose": "gameover"
+    },
+    "camp_loot": {
+      "image": "camp.png",
+      "text": "Вурм падает. В его сумке ты находишь письмо с печатью старосты Гарольда: приказ о похищениях.",
+      "reward": {"give": "письмо", "gold": 15, "flag": ["knows_elder_guilty", "knows_chapel", "camp_cleared"], "once": true},
+      "choices": [
+        {"text": "Вернуться на развилку", "goto": "crossroad"}
+      ]
+    },
+    "chapel": {
+      "text": "Заброшенная часовня тонет в тумане. На ступенях стоит культист в чёрном балахоне: «Здесь нельзя. Уходи или умри».",
+      "choices": [
+        {"text": "Сразиться с культистом", "goto": "chapel_fight", "hide_if_flag": "cultist_dead"},
+        {"text": "Пройти скрытно [бросок Ловкости]", "roll": {"stat": "agility", "dc": 7, "success": "chapel_inner", "fail": "chapel_fight"}, "hide_if_flag": "cultist_dead"},
+        {"text": "Спуститься в зал", "goto": "chapel_inner", "show_if_flag": "cultist_dead"},
+        {"text": "Вернуться на развилку", "goto": "crossroad"}
+      ]
+    },
+    "chapel_fight": {
+      "image": "chapel.png",
+      "text": "Культист шепчет проклятие и бросается на тебя!",
+      "fight": "cultist",
+      "win": "chapel_inner",
+      "lose": "gameover"
+    },
+    "chapel_inner": {
+      "text": "В подземном зале горят чёрные свечи. У алтаря стоит староста Гарольд, а рядом высокий жрец с глазами, полными тьмы. «Привёл ещё одну жертву», — шипит жрец.",
+      "reward": {"flag": "cultist_dead", "once": true},
+      "choices": [
+        {"text": "Вступить в бой с жрецом", "goto": "boss_fight"},
+        {"text": "Отступить и подготовиться", "goto": "crossroad"}
+      ]
+    },
+    "boss_fight": {
+      "image": "chapel_inner.png",
+      "text": "Жрец поднимает руки, и свечи вспыхивают багровым. «Тьма примет тебя!»",
+      "fight": "priest",
+      "win": "elder_confront",
+      "lose": "gameover"
+    },
+    "elder_confront": {
+      "image": "chapel_inner.png",
+      "text": "Жрец рассыпается чёрным дымом. Гарольд падает на колени и прижимает к груди мешок золота. «Я хотел спасти деревню от нищеты! Я не желал им зла... Пощади меня».",
+      "choices": [
+        {"text": "Предъявить письмо и увести старосту к людям", "need_item": "письмо", "goto": "ending_good"},
+        {"text": "Привести спасённых как свидетелей", "need_flag": "rescued_villagers", "need_msg": "Ты ещё не спасал жителей на мельнице", "goto": "ending_good"},
+        {"text": "Связать старосту без доказательств", "goto": "ending_neutral"},
+        {"text": "Убить старосту на месте", "goto": "ending_blood"},
+        {"text": "Взять золото и уйти", "goto": "ending_evil"}
+      ]
+    },
+    "ending_good": {
+      "ending": "Концовка: Правда",
+      "text": "Староста Гарольд предстал перед судом всей деревни. Пропавшие вернулись домой, а тебя провожали как героя. Ольховка снова дышит свободно.\n\nСпасибо за игру!",
+      "end": true
+    },
+    "ending_neutral": {
+      "ending": "Концовка: Тень сомнений",
+      "text": "Без доказательств многие поверили старосте, а не тебе. Люди спасены, но Гарольд остался у власти и затаился. Тебе пришлось уйти из деревни раньше, чем он придумал месть.\n\nСпасибо за игру!",
+      "end": true
+    },
+    "ending_blood": {
+      "ending": "Концовка: Кровавая расплата",
+      "text": "Ты оборвал жизнь Гарольда в тёмном зале. Деревня избавилась от предателя, но осталась без старосты и без ответов. Одни говорят, что ты поступил справедливо. Другие шепчутся иначе.\n\nСпасибо за игру!",
+      "end": true
+    },
+    "ending_evil": {
+      "ending": "Концовка: Цена молчания",
+      "text": "Ты забрал золото и растворился в ночи. Деревня осталась во власти Гарольда, а в часовне снова зажглись свечи. Совесть тебя не мучает. Почти.\n\nСпасибо за игру!",
+      "end": true
+    },
+    "gameover": {
+      "ending": "Ты погиб",
+      "text": "Ты пал в бою, и тьма сомкнулась над тобой. Но сохранение осталось: нажми «Продолжить» в меню, чтобы попробовать снова.",
+      "end": true,
+      "keep_save": true
+    }
+  }
+}
