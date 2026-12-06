@@ -39,6 +39,7 @@ jobs:
           ls -la "$SDK" || true
           yes | "$SM" --sdk_root="$SDK" --licenses || true
           "$SM" --sdk_root="$SDK" "platform-tools" "build-tools;34.0.0" "platforms;android-34"
+          set -o pipefail
           buildozer -v android debug 2>&1 | tee build.log
 
       - name: Upload APK
@@ -46,6 +47,7 @@ jobs:
         with:
           name: abobarpg-apk
           path: bin/*.apk
+          if-no-files-found: error
 
       - name: Show error summary
         if: failure()
